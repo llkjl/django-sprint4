@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Профиль {{ profile_user.username }}{% endblock %}
+{% block content %}
+  <h1>Профиль {{ profile_user.username }}</h1>
+  <p>Имя: {{ profile_user.first_name }}</p>
+  <p>Фамилия: {{ profile_user.last_name }}</p>
+  <p>Email: {{ profile_user.email }}</p>
+
+  {% if request.user == profile_user %}
+    <a href="{% url 'password_change' %}">Изменить пароль</a> |
+    <a href="{% url 'blog:profile_edit' %}">Редактировать профиль</a>
+  {% endif %}
+
+  <hr>
+  <h2>Публикации</h2>
+  {% for post in page_obj %}
+    <article>
+      <h3><a href="{% url 'blog:post_detail' post.id %}">{{ post.title }}</a></h3>
+      {% include "includes/post_meta.html" %}
+      <p>{{ post.text|truncatewords:10 }}</p>
+      {% if post.image %}
+        <img src="{{ post.image.url }}" alt="Картинка к посту" style="max-width: 200px;">
+      {% endif %}
+      <p>Комментарии: ({{ post.comments.count }})</p>
+      <a href="{% url 'blog:post_detail' post.id %}">Читать полный текст</a>
+    </article>
+  {% empty %}
+    <p>Публикаций пока нет.</p>
+  {% endfor %}
+  {% include "includes/paginator.html" %}
+{% endblock %}
